@@ -1,0 +1,23 @@
+reference,nom,ville,montant,statut,commentaire
+C-001,Alice Martin,Paris,120.50,actif,RAS
+C-002,Bruno Petit,Lyon,N/A,actif,
+C-003,Chloé Durand,Nice,45,inactif,null
+C-001,Alice Martin,Paris,120.50,actif,RAS
+C-004,  Didier Roux  ,Lille,78.90,actif,relance prévue
+C-005,Élodie Blanc,Bordeaux,,actif,=SOMME(A1:A2)
+C-006,François Noir,Nantes,12,inactif,
+C-007,Gisèle Vert,Toulouse,33.10,actif,@contact
+C-008,Hugo Gris,Strasbourg,N/A,inactif,NULL
+C-002,Bruno Petit,Lyon,N/A,actif,
+C-009,Inès Brun,Rennes,250,actif,
+C-010,Julien Ocre,Brest,+12,actif,-avance
+C-011,Karim Bleu,Dijon,64.00,inactif,
+C-012,Laura Rose,Tours,89.99,actif,RAS
+C-013,Mathis Jaune,Caen,10,actif,
+C-014,Noémie Lin,Metz,null,inactif,
+C-015,Olivier Gris,Angers,N/A,actif,
+C-016,Paule Fauve,Limoges,45.5,actif,RAS
+C-017,Quentin Ivoire,Poitiers,70,inactif,
+C-018,Rosalie Ambre,Reims,15.25,actif,
+C-019,Sacha Azur,Orléans,99,actif,
+C-020,Thibault Ebène,Amiens,5,inactif,

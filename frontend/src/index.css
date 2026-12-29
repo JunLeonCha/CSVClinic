@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * Palette « paillasse » : papier chaud, encre, un seul vert clinique et deux signaux (erreur,
+ * attention). Les composants citent ces tokens, jamais une teinte brute.
+ */
+@theme {
+  --color-paper: #f3f0e8;
+  --color-sheet: #fbfaf6;
+  --color-ink: #1c1a15;
+  --color-muted: #6b665a;
+  --color-line: #d5cdbb;
+  --color-accent: #0d6a58;
+  --color-accent-soft: #d9ebe4;
+  --color-danger: #a33b1d;
+  --color-danger-soft: #f6e3da;
+  --color-caution: #8a5f00;
+
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+  }
+
+  /* Focus visible plus marqué que le défaut du navigateur (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,5 @@
+﻿nom,ville,montant,statut
+  Alice ,Paris,10,actif
+Bob,Lyon,N/A,null
+Alice,Paris,10,actif
+Claire,Nice,  ,actif

@@ -1,0 +1,86 @@
+# CSVClinic : db + migrate (one-shot) + api + worker + scheduler + frontend.
+# Démarrage : cp .env.example .env && docker compose up --build -d
+name: csvclinic
+
+x-backend: &backend
+  build: ./backend
+  image: csvclinic-backend:local
+  env_file: .env
+  restart: unless-stopped
+  networks: [internal]
+  volumes:
+    - uploads:/data/uploads
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-csvclinic}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+    # Aucun port publié : la base n'est joignable que depuis le réseau interne.
+
+  migrate:
+    build: ./backend
+    image: csvclinic-backend:local
+    command: ["alembic", "upgrade", "head"]
+    env_file: .env
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "csvclinic.interfaces.http.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks: [internal, edge]
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "csvclinic.interfaces.worker"]
+    stop_grace_period: 30s
+
+  scheduler:
+    <<: *backend
+    command: ["python", "-m", "csvclinic.interfaces.scheduler"]
+
+  frontend:
+    build: ./frontend
+    image: csvclinic-frontend:local
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+
+networks:
+  # Réseau sans accès externe : base, API, worker, planificateur et migration.
+  internal:
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  db-data:
+  uploads:

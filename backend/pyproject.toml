@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "csvclinic"
+version = "1.0.0"
+description = "CSVClinic : nettoyeur de fichiers CSV (API FastAPI, worker, purge)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.30",
+  "python-multipart>=0.0.12",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "sqlalchemy>=2.0.30",
+  "alembic>=1.13",
+  "psycopg[binary]>=3.2",
+  "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=5.0",
+  "httpx>=0.27",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "pandas-stubs>=2.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/csvclinic"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PT011"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "migrations"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = ["integration: nécessite PostgreSQL (variable TEST_DATABASE_URL)"]
+filterwarnings = [
+  # Avertissement de la bibliothèque Starlette, sans rapport avec le code de CSVClinic.
+  "ignore:Using `httpx` with `starlette.testclient`:Warning",
+]
+
+[tool.coverage.run]
+source = ["csvclinic"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
